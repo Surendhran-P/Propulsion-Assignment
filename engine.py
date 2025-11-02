@@ -16,20 +16,26 @@ CP_C     = 1004  # Specific heat at constant pressure for air in J/(kg·K)
 CP_H     = 1150  # Specific heat at constant pressure for combustion gases in J/(kg·K)
 
 # ---- Input Conditions ----
-M0 = 2          # Freestream Mach number
+M0 = 0.85       # Freestream Mach number
 T0 = 228        # Freestream temperature in K
 P0 = 10000      # Freestream pressure in Pa
-
+QR = 43e6       # Heat release from fuel in J/kg
+tau_lambda = 6  # Fuel-to-air temperature ratio
+f = 0.02        # Fuel-to-air ratio
 
 @dataclass
 class Station:
-    Tt: float  # Total Temperature
-    Pt: float  # Total Pressure
     eta: float = None  # Isentropic efficiency
     pi: float = None   # Pressure ratio
     tau: float = None  # Temperature ratio
     e: float = None   # Adiabatic efficiency
 
+Freestream = Station()
+Inlet = Station()
+Compressor = Station()
+Burner = Station()
+Turbine = Station()
+Nozzle = Station()
 
 def freestream (M0, T0, P0):
     """Calculate freestream total temperature and pressure given Mach number, temperature, and pressure."""
@@ -39,7 +45,10 @@ def freestream (M0, T0, P0):
     tau_r = Tt0 / T0
     pi_r = Pt0 / P0
 
-    return Tt0, Pt0, tau_r, pi_r
+    Freestream.tau = tau_r
+    Freestream.pi = pi_r
+
+    return Tt0, Pt0
 
 
 def inlet (M0, Tt0, Pt0, eta_d=None, pi_d=None):
@@ -47,11 +56,13 @@ def inlet (M0, Tt0, Pt0, eta_d=None, pi_d=None):
 
     # Inlet parameters
     if pi_d is None:
-        pi_d = ((1 + eta_d * ((GAMMA_C-1)/2) * M0)**(GAMMA_C / (GAMMA_C - 1)))/pi_r
+        pi_d = ((1 + eta_d * ((GAMMA_C-1)/2) * M0)**(GAMMA_C / (GAMMA_C - 1)))/Inlet.pi
 
     Tt2 = Tt0  #Adiabatic inlet
     Pt2 = Pt0 * pi_d
 
+    Inlet.eta = eta_d
+    Inlet.pi = pi_d
 
     return Tt2, Pt2
 
@@ -73,6 +84,11 @@ def compressor (Tt2, Pt2, eta_c=None, pi_c=None, tau_c=None, e_c=None):
     Tt3 = Tt2 * tau_c
     Pt3 = Pt2 * pi_c
 
+    Compressor.eta = eta_c
+    Compressor.pi = pi_c
+    Compressor.tau = tau_c
+    Compressor.e = e_c
+
     return Tt3, Pt3
 
 def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_lambda=None):
@@ -87,7 +103,14 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
     if f is None and Tt4 is not None and eta_b is not None:
         f = ((CP_H * Tt4) - (CP_C * Tt3)) / (QR * eta_b - CP_H * Tt4)
 
+    if tau_b is None:
+        tau_b = Tt4 / Tt3
+
     Pt4 = Pt3 * pi_b
+
+    Burner.pi = pi_b
+    Burner.eta = eta_b
+    Burner.tau = tau_b
 
     return Tt4, Pt4
 
@@ -109,6 +132,43 @@ def turbine (Tt4, Pt4, eta_t=None, pi_t=None, tau_t=None, e_t=None):
     Tt5 = Tt4 * tau_t
     Pt5 = Pt4 * pi_t
 
+    Turbine.eta = eta_t
+    Turbine.pi = pi_t
+    Turbine.tau = tau_t
+    Turbine.e = e_t
+
     return Tt5, Pt5
 
-inlet = Station(0,0)
+def nozzle (Tt7, Pt7, eta_n=None, pi_n=None, NPR=None, p_ratio=1):
+    """Calculate nozzle outlet conditions given turbine outlet total temperature and pressure, and freestream Mach number."""
+
+    if pi_n is None and eta_n is not None:
+        term = (NPR * (p_ratio)) ** ((GAMMA_H - 1) / GAMMA_H)
+        pi_n = (term - (eta_n * (term - 1))) ** (-(GAMMA_H / (GAMMA_H - 1))) 
+
+    Nozzle.eta = eta_n
+    Nozzle.pi = pi_n
+
+    Tt9 = Tt7  #Adiabatic nozzle
+    Pt9 = Pt7 * pi_n
+
+    return Tt9, Pt9
+
+def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, Tt7=None, eta_ab=None, tau_lambda_ab=None):
+    """Calculate afterburner outlet conditions given turbine outlet total temperature and pressure, heat release, and fuel-to-air ratio."""
+    
+    if tau_lambda_ab is not None and Tt7 is None:
+        Tt7 = T0 * tau_lambda_ab
+
+    if Tt7 is None and f_ab is not None and eta_ab is not None:
+        Tt7 = (((CP_H*Tt5)+(f_ab*QR_AB*eta_ab))/(1+f_ab))
+
+    if f_ab is None and Tt7 is not None and eta_ab is not None:
+        f_ab = ((CP_H * Tt7) - (CP_H * Tt5)) / (QR_AB * eta_ab - CP_H * Tt7)
+
+    if tau_ab is None:
+        tau_ab = Tt7 / Tt5
+
+    Pt7 = Pt5 * pi_ab
+
+    return Tt7, Pt7
