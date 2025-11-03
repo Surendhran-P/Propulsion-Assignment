@@ -73,6 +73,9 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
     if f is None and Tt4 is not None and eta_b is not None:
         new_f = ((CP_H * Tt4) - (CP_C * Tt3)) / (QR * eta_b - CP_H * Tt4)
 
+    if f is not None:
+        new_f = f
+    
     if tau_b is None:
         tau_b = Tt4 / Tt3
 
@@ -84,23 +87,24 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
 
     return Tt4, Pt4, new_f
 
-def turbine (Tt4, Pt4, Tt3, Tt2, eta_t=None, pi_t=None, tau_t=None, e_t=None, eta_m=1):
+def turbine (Tt4, Pt4, Tt3, Tt2, f, eta_t=None, pi_t=None, tau_t=None, e_t=None, eta_m=1):
     """Calculate turbine outlet conditions given inlet total temperature and pressure, pressure ratio, and efficiency."""
 
-    if eta_t is None and e_t is not None:
-        if tau_t is None:
-            tau_t = pi_t ** ((GAMMA_H - 1) / (GAMMA_H * e_t))
-        if pi_t is None:
-            pi_t = tau_t ** (GAMMA_H * e_t / (GAMMA_H - 1))
+    while tau_t is None or pi_t is None:
+        if eta_t is None and e_t is not None:
+            if tau_t is None and pi_t is not None:
+                tau_t = pi_t ** ((GAMMA_H - 1) / (GAMMA_H * e_t))
+            if pi_t is None and tau_t is not None:
+                pi_t = tau_t ** (GAMMA_H * e_t / (GAMMA_H - 1))
 
-    if eta_t is not None:
-        if tau_t is None:
-            tau_t = 1 - eta_t * (1 - ((pi_t ** ((GAMMA_H - 1) / GAMMA_H))))
-        if pi_t is None:
-            pi_t = ((1 - ((1 - tau_t) / eta_t))) ** (GAMMA_H / (GAMMA_H - 1))
+        if eta_t is not None:
+            if tau_t is None:
+                tau_t = 1 - eta_t * (1 - ((pi_t ** ((GAMMA_H - 1) / GAMMA_H))))
+            if pi_t is None:
+                pi_t = ((1 - ((1 - tau_t) / eta_t))) ** (GAMMA_H / (GAMMA_H - 1))
 
-    if tau_t is None and eta_m is not None:
-        tau_t = 1 - ((CP_C * (Tt3 - Tt2))/((1 + f) * CP_H * Tt4 * eta_m))
+        if tau_t is None and eta_m is not None:
+            tau_t = 1 - ((CP_C * (Tt3 - Tt2))/((1 + f) * CP_H * Tt4 * eta_m))
 
     Tt5 = Tt4 * tau_t
     Pt5 = Pt4 * pi_t
@@ -127,7 +131,7 @@ def nozzle (Tt7, Pt7, eta_n=None, pi_n=None, NPR=None, p_ratio=1):
 
     return Tt9, Pt9
 
-def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, eta_ab=None, tau_lambda_ab=None):
+def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, f=None, eta_ab=None, tau_lambda_ab=None, tau_ab=None, Tt7=None,):
     """Calculate afterburner outlet conditions given turbine outlet total temperature and pressure, heat release, and fuel-to-air ratio."""
     
     if tau_lambda_ab is not None and Tt7 is None:
