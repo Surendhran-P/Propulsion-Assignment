@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from input import *
 
 '''
 ---- Order of inputs and outputs ----
@@ -7,35 +7,6 @@ from dataclasses import dataclass
    Outputs -> [Total Temperature at station (K), Total Pressure at station (Pa)]
 
 '''
-
-# ---- Constants ----
-GAMMA_C  = 1.4   # Ratio of specific heats for air
-GAMMA_H  = 1.33  # Ratio of specific heats for combustion gases
-R        = 287   # Specific gas constant for air in J/(kg·K)
-CP_C     = 1004  # Specific heat at constant pressure for air in J/(kg·K)
-CP_H     = 1150  # Specific heat at constant pressure for combustion gases in J/(kg·K)
-
-# ---- Input Conditions ----
-M0 = 0.85       # Freestream Mach number
-T0 = 228        # Freestream temperature in K
-P0 = 10000      # Freestream pressure in Pa
-QR = 43e6       # Heat release from fuel in J/kg
-tau_lambda = 6  # Fuel-to-air temperature ratio
-f = 0.02        # Fuel-to-air ratio
-
-@dataclass
-class Station:
-    eta: float = None  # Isentropic efficiency
-    pi: float = None   # Pressure ratio
-    tau: float = None  # Temperature ratio
-    e: float = None   # Adiabatic efficiency
-
-Freestream = Station()
-Inlet = Station()
-Compressor = Station()
-Burner = Station()
-Turbine = Station()
-Nozzle = Station()
 
 def freestream (M0, T0, P0):
     """Calculate freestream total temperature and pressure given Mach number, temperature, and pressure."""
@@ -49,7 +20,6 @@ def freestream (M0, T0, P0):
     Freestream.pi = pi_r
 
     return Tt0, Pt0
-
 
 def inlet (M0, Tt0, Pt0, eta_d=None, pi_d=None):
     """Calculate inlet conditions given freestream Mach number, temperature, and pressure."""
@@ -101,7 +71,7 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
         Tt4 = (((CP_C/CP_H)*Tt3)+(f*QR*eta_b))/(1+f)
 
     if f is None and Tt4 is not None and eta_b is not None:
-        f = ((CP_H * Tt4) - (CP_C * Tt3)) / (QR * eta_b - CP_H * Tt4)
+        new_f = ((CP_H * Tt4) - (CP_C * Tt3)) / (QR * eta_b - CP_H * Tt4)
 
     if tau_b is None:
         tau_b = Tt4 / Tt3
@@ -112,9 +82,9 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
     Burner.eta = eta_b
     Burner.tau = tau_b
 
-    return Tt4, Pt4
+    return Tt4, Pt4, new_f
 
-def turbine (Tt4, Pt4, eta_t=None, pi_t=None, tau_t=None, e_t=None):
+def turbine (Tt4, Pt4, Tt3, Tt2, eta_t=None, pi_t=None, tau_t=None, e_t=None, eta_m=1):
     """Calculate turbine outlet conditions given inlet total temperature and pressure, pressure ratio, and efficiency."""
 
     if eta_t is None and e_t is not None:
@@ -128,6 +98,9 @@ def turbine (Tt4, Pt4, eta_t=None, pi_t=None, tau_t=None, e_t=None):
             tau_t = 1 - eta_t * (1 - ((pi_t ** ((GAMMA_H - 1) / GAMMA_H))))
         if pi_t is None:
             pi_t = ((1 - ((1 - tau_t) / eta_t))) ** (GAMMA_H / (GAMMA_H - 1))
+
+    if tau_t is None and eta_m is not None:
+        tau_t = 1 - ((CP_C * (Tt3 - Tt2))/((1 + f) * CP_H * Tt4 * eta_m))
 
     Tt5 = Tt4 * tau_t
     Pt5 = Pt4 * pi_t
@@ -146,29 +119,33 @@ def nozzle (Tt7, Pt7, eta_n=None, pi_n=None, NPR=None, p_ratio=1):
         term = (NPR * (p_ratio)) ** ((GAMMA_H - 1) / GAMMA_H)
         pi_n = (term - (eta_n * (term - 1))) ** (-(GAMMA_H / (GAMMA_H - 1))) 
 
-    Nozzle.eta = eta_n
-    Nozzle.pi = pi_n
-
     Tt9 = Tt7  #Adiabatic nozzle
     Pt9 = Pt7 * pi_n
 
+    Nozzle.eta = eta_n
+    Nozzle.pi = pi_n
+
     return Tt9, Pt9
 
-def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, Tt7=None, eta_ab=None, tau_lambda_ab=None):
+def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, eta_ab=None, tau_lambda_ab=None):
     """Calculate afterburner outlet conditions given turbine outlet total temperature and pressure, heat release, and fuel-to-air ratio."""
     
     if tau_lambda_ab is not None and Tt7 is None:
         Tt7 = T0 * tau_lambda_ab
 
     if Tt7 is None and f_ab is not None and eta_ab is not None:
-        Tt7 = (((CP_H*Tt5)+(f_ab*QR_AB*eta_ab))/(1+f_ab))
+        Tt7 = ((((CP_H * Tt5) * (1+f)) + (f_ab * QR_AB * eta_ab))/(1 + f_ab + f))
 
     if f_ab is None and Tt7 is not None and eta_ab is not None:
-        f_ab = ((CP_H * Tt7) - (CP_H * Tt5)) / (QR_AB * eta_ab - CP_H * Tt7)
+        f_ab = ((1 + f) * ((CP_AB * Tt7) - (CP_H * Tt5))) / (QR_AB * eta_ab - CP_H * Tt7)
 
     if tau_ab is None:
         tau_ab = Tt7 / Tt5
 
     Pt7 = Pt5 * pi_ab
+
+    Afterburner.pi_ab = pi_ab
+    Afterburner.eta_ab = eta_ab
+    Afterburner.tau_ab = tau_ab
 
     return Tt7, Pt7
