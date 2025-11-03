@@ -1,23 +1,27 @@
 from dataclasses import dataclass
 
+
 # ---- Constants ----
 GAMMA_C  = 1.4   # Ratio of specific heats for air
-GAMMA_H  = 1.33  # Ratio of specific heats for combustion gases
+GAMMA_T  = 1.33  # Ratio of specific heats for combustion gases
+GAMMA_AB = 1.30  # Ratio of specific heats for afterburner gases
 R        = 287   # Specific gas constant for air in J/(kg·K)
 CP_C     = 1004  # Specific heat at constant pressure for air in J/(kg·K)
-CP_H     = 1156  # Specific heat at constant pressure for combustion gases in J/(kg·K)
+CP_T     = 1156  # Specific heat at constant pressure for combustion gases in J/(kg·K)
+CP_AB = 1243  # Specific heat at constant pressure for afterburner gases in J/(kg·K)
+
 
 # ---- Input Conditions ----
-M0 = 2       # Freestream Mach number
+M0 = 2.0       # Freestream Mach number
 T0 = 228        # Freestream temperature in K
 P0 = 10000      # Freestream pressure in Pa
 QR = 42e6       # Heat release from fuel in J/kg
 tau_lambda = 8  # Burner outlet and freestream temperature ratio
 f_input = None        # Fuel-to-air ratio
 QR_AB = 42e6    # Heat release from afterburner fuel in J/kg
-tau_lambda_ab = 1.2  # Afterburner fuel-to-air temperature ratio
-CP_AB = 1243  # Specific heat at constant pressure for afterburner gases in J/(kg·K)
-GAMMA_AB = 1.3  # Ratio of specific heats for afterburner gases
+tau_lambda_ab = 11  # Afterburner fuel-to-air temperature ratio
+
+
 
 @dataclass
 class Station:
@@ -34,6 +38,7 @@ Turbine = Station()
 Nozzle = Station()
 Afterburner = Station()
 Turbofan = Station()
+
 
 # ---- Other Given Conditions ----
 Inlet.pi = 0.88
