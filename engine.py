@@ -153,3 +153,4 @@ def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, f=None, eta_ab=None, ta
     Afterburner.tau_ab = tau_ab
 
     return Tt7, Pt7
+

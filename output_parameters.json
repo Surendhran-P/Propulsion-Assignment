@@ -1,0 +1,38 @@
+{
+    "Inlet": {
+        "eta": null,
+        "pi": 0.88,
+        "tau": null,
+        "e": null
+    },
+    "Compressor": {
+        "eta": null,
+        "pi": 12,
+        "tau": 2.200884343474761,
+        "e": 0.9
+    },
+    "Burner": {
+        "eta": 0.98,
+        "pi": 0.95,
+        "tau": 2.019390277195369,
+        "e": null
+    },
+    "Turbine": {
+        "eta": null,
+        "pi": 0.4237273990471513,
+        "tau": 0.7711905686710437,
+        "e": 0.82
+    },
+    "Afterburner": {
+        "eta": 0.98,
+        "pi": 0.93,
+        "tau": 11,
+        "e": null
+    },
+    "Nozzle": {
+        "eta": null,
+        "pi": 0.93,
+        "tau": null,
+        "e": null
+    }
+}

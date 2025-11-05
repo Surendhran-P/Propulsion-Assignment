@@ -1,0 +1,94 @@
+{
+    "Constants": {
+
+        "GAMMA_C": 1.4,
+        "GAMMA_T": 1.33,
+        "GAMMA_AB": 1.30,
+        "CP_C": 1004,
+        "CP_T": 1156,
+        "CP_AB": 1243,
+
+        "QR" : 42e6,
+        "QR_AB": 43e6
+    },
+        
+    "Stations": {
+
+        "Freestream": {
+            "eta": null,
+            "pi": null,
+            "tau": null,
+            "e": null
+        },
+        
+        "Inlet": {
+            "eta": null,
+            "pi": 0.88,
+            "tau": null,
+            "e": null
+        },
+        "Compressor": {
+            "eta": null,
+            "pi": 12,
+            "tau": null,
+            "e": 0.9
+        },
+        "Burner": {
+            "eta": 0.98,
+            "pi": 0.95,
+            "tau": null,
+            "e": null
+        },
+        "Turbine": {
+            "eta": null,
+            "pi": null,
+            "tau": null,
+            "e": 0.82
+        },
+        "Mixer": {
+            "eta": null,
+            "pi": null,
+            "tau": null,
+            "e": null
+        },
+        "Afterburner": {
+            "eta": 0.98,
+            "pi": 0.93,
+            "tau": null,
+            "e": null
+        },
+        "Nozzle": {
+            "eta": null,
+            "pi": 0.93,
+            "tau": null,
+            "e": null
+        },
+        "Turbofan": {
+            "eta": null,
+            "pi": null,
+            "tau": null,
+            "e": null
+        }
+    },
+
+    "Other_inputs": {
+
+        "M0": 2.0,
+        "T0": 228,
+        "P0": 10000,
+
+        "tau_lambda": 8,
+        "f_input": null,
+        "Burner_outlet_temp": null,
+
+        "tau_lambda_ab": 4,
+        "f_ab": null,
+        "Afterburner_outlet_temp": null,
+
+        "Turbine_mechanical_efficiency": 0.995,
+
+        "NPR": null,
+        "p_ratio": 1
+    }
+    
+}
