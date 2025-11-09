@@ -14,6 +14,7 @@ input_data = data_parse.read_input_json('input_parameters.json')
 
 # ---- Constants ----
 Constants = input_data['Constants']
+Other_constants = input_data['Other_inputs']
 
 GAMMA_C  = Constants['GAMMA_C']    # Ratio of specific heats for air
 GAMMA_T  = Constants["GAMMA_T"]    # Ratio of specific heats for combustion gases
@@ -38,33 +39,19 @@ Turbofan = Station("Turbofan")
 
 
 # ---- Input Conditions ----
-M0 = 2.0       # Freestream Mach number
-T0 = 228        # Freestream temperature in K
-P0 = 10000      # Freestream pressure in Pa
+M0 = Other_constants["M0"]        # Freestream Mach number
+T0 = Other_constants["T0"]        # Freestream temperature in K
+P0 = Other_constants["P0"]        # Freestream pressure in Pa
 
+tau_lambda = Other_constants["tau_lambda"]   # Burner outlet and freestream temperature ratio
+f_input = Other_constants["f"]        # Fuel-to-air ratio
+Burner_outlet_temp = Other_constants["Burner_outlet_temp"]  # Burner outlet temperature in K
 
-tau_lambda_ab = 11  # Afterburner fuel-to-air temperature ratio
+eta_m = Other_constants["Turbine_mechanical_efficiency"]      # Mechanical efficiency of turbine
 
-Inlet.pi = 0.88
+tau_lambda_ab = Other_constants["tau_lambda_ab"]  # Afterburner fuel-to-air temperature ratio
+f_ab_input = Other_constants["f_ab"]      # Afterburner fuel-to-air ratio
+Afterburner_outlet_temp = Other_constants["Afterburner_outlet_temp"]  # Afterburner outlet temperature in K
 
-Compressor.pi = 12
-Compressor.e = 0.90
-
-Burner.eta = 0.98
-Burner.pi = 0.95
-tau_lambda = 8        # Burner outlet and freestream temperature ratio
-f_input = None        # Fuel-to-air ratio
-Burner_outlet_temp = None
-
-Turbine.e = 0.82
-eta_m = 0.995
-
-Afterburner.tau = 11
-Afterburner.eta = 0.98
-Afterburner.pi = 0.93
-f_ab = None
-Afterburner_outlet_temp = None
-
-Nozzle.pi = 0.93
-p_ratio = 1
-NPR = None
+p_ratio = Other_constants["p_ratio"]  # Nozzle pressure ratio
+NPR = Other_constants["NPR"]          # Nozzle pressure ratio

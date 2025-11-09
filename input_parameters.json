@@ -1,4 +1,6 @@
 {
+    "_Comment": "Example 4.11",
+
     "Constants": {
 
         "GAMMA_C": 1.4,
@@ -20,7 +22,6 @@
             "tau": null,
             "e": null
         },
-        
         "Inlet": {
             "eta": null,
             "pi": 0.88,
@@ -78,7 +79,7 @@
         "P0": 10000,
 
         "tau_lambda": 8,
-        "f_input": null,
+        "f": null,
         "Burner_outlet_temp": null,
 
         "tau_lambda_ab": 4,
@@ -90,5 +91,4 @@
         "NPR": null,
         "p_ratio": 1
     }
-    
 }

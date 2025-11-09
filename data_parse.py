@@ -16,8 +16,9 @@ def read_input_json (filepath):
     
     return data
 
-def output_object (stations):
+def output_station (stations):
     """Create a dictionary representation of the station data."""
+
     output = {}
     for station in stations:
         output[station.name] = {
@@ -26,9 +27,31 @@ def output_object (stations):
             'tau': station.tau,
             'e': station.e
         }
+
+    return output
+
+def output_temperature (temps):
+    """Create a dictionary representation of the temperature data."""
+
+    temp_names = ['Tt0', 'Tt2', 'Tt3', 'Tt4', 'Tt5', 'Tt7', 'Tt9']
+    output = {}
+    for name, value in zip(temp_names, temps):
+        output[name] = value
+
+    return output
+
+def output_pressure (pressures):
+    """Create a dictionary representation of the pressure data."""
+
+    pressure_names = ['Pt0', 'Pt2', 'Pt3', 'Pt4', 'Pt5', 'Pt7', 'Pt9']
+    output = {}
+    for name, value in zip(pressure_names, pressures):
+        output[name] = value
+
     return output
 
 def write_output_json (filepath, data):
     """Write output data to a JSON file."""
+    
     with open(filepath, 'w') as file:
         json.dump(data, file, indent=4)
