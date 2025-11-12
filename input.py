@@ -35,7 +35,7 @@ Turbine = Station("Turbine")
 Nozzle = Station("Nozzle")
 Mixer = Station("Mixer")
 Afterburner = Station("Afterburner")
-Turbofan = Station("Turbofan")
+Fan = Station("Fan")
 
 station_tuple = (Freestream, Inlet, Compressor, Burner, Turbine, Nozzle, Mixer, Afterburner, Turbofan)
 

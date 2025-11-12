@@ -90,7 +90,7 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
 
     return Tt4, Pt4, new_f
 
-def turbine (Tt4, Pt4, Tt3, Tt2, f, eta_t=None, pi_t=None, tau_t=None, e_t=None, eta_m=1):
+def turbine (Tt4, Pt4, Tt3, Tt2, f, eta_t=None, pi_t=None, tau_t=None, e_t=None, eta_m=1, alpha=0):
     """Calculate turbine outlet conditions given inlet total temperature and pressure, pressure ratio, and efficiency."""
 
     while tau_t is None or pi_t is None:
@@ -109,6 +109,9 @@ def turbine (Tt4, Pt4, Tt3, Tt2, f, eta_t=None, pi_t=None, tau_t=None, e_t=None,
         if tau_t is None and eta_m is not None:
             tau_t = 1 - ((CP_C * (Tt3 - Tt2))/((1 + f) * CP_T * Tt4 * eta_m))
 
+    if Fan.pi is not None:
+        alpha_new = (eta_m * (1 + f) * (1 - Turbine.tau) * tau_lambda) / (Freestream.tau * (Fan.tau - 1))
+
     Tt5 = Tt4 * tau_t
     Pt5 = Pt4 * pi_t
 
@@ -117,14 +120,20 @@ def turbine (Tt4, Pt4, Tt3, Tt2, f, eta_t=None, pi_t=None, tau_t=None, e_t=None,
     Turbine.tau = tau_t
     Turbine.e = e_t
 
-    return Tt5, Pt5
+    return Tt5, Pt5, alpha_new
 
-def nozzle (Tt7, Pt7, eta_n=None, pi_n=None, NPR=None, p_ratio=1):
+def nozzle (Tt7, Pt7, eta_n=None, pi_n=None, NPR=None, p_ratio=1, pi_fd=None):
     """Calculate nozzle outlet conditions given turbine outlet total temperature and pressure, and freestream Mach number."""
 
     if pi_n is None and eta_n is not None:
         term = (NPR * (p_ratio)) ** ((GAMMA_T - 1) / GAMMA_T)
         pi_n = (term - (eta_n * (term - 1))) ** (-(GAMMA_T / (GAMMA_T - 1))) 
+
+    if pi_fd is not None or Fan.pi is not None:
+        if pi_fd is None:
+            pi_fd = 1
+        pi_n = (pi_fd * Fan.pi) / (Burner.pi * Compressor.pi)
+
 
     Tt9 = Tt7  #Adiabatic nozzle
     Pt9 = Pt7 * pi_n
@@ -134,28 +143,73 @@ def nozzle (Tt7, Pt7, eta_n=None, pi_n=None, NPR=None, p_ratio=1):
 
     return Tt9, Pt9
 
-def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, f=None, eta_ab=None, tau_lambda_ab=None, tau_ab=None, Tt7=None):
+def afterburner (Tt6, Pt6, QR_AB, pi_ab=None, f_ab=None, f=None, eta_ab=None, tau_lambda_ab=None, tau_ab=None, Tt7=None):
     """Calculate afterburner outlet conditions given turbine outlet total temperature and pressure, heat release, and fuel-to-air ratio."""
     
     if tau_lambda_ab is not None and Tt7 is None:
         Tt7 = (T0 * CP_C * tau_lambda_ab) / (CP_AB)
 
     if Tt7 is None and f_ab is not None and eta_ab is not None:
-        Tt7 = ((((CP_T * Tt5) * (1+f)) + (f_ab * QR_AB * eta_ab))/(1 + f_ab + f))
+        Tt7 = ((((CP_T * Tt6) * (1+f)) + (f_ab * QR_AB * eta_ab))/(1 + f_ab + f))
 
     if f_ab is None and Tt7 is not None and eta_ab is not None:
-        new_f_ab = ((1 + f) * ((CP_AB * Tt7) - (CP_T * Tt5))) / (QR_AB * eta_ab - CP_AB * Tt7)
+        new_f_ab = ((1 + f) * ((CP_AB * Tt7) - (CP_T * Tt6))) / (QR_AB * eta_ab - CP_AB * Tt7)
 
     if tau_ab is None:
-        tau_ab = Tt7 / Tt5
+        tau_ab = Tt7 / Tt6
 
-    Pt7 = Pt5 * pi_ab
+    Pt7 = Pt6 * pi_ab
 
     Afterburner.pi_ab = pi_ab
     Afterburner.eta_ab = eta_ab
     Afterburner.tau_ab = tau_ab
 
     return Tt7, Pt7, new_f_ab
+
+def fan (Tt2, Pt2, eta_f=None, pi_f=None, tau_f=None, e_f=None):
+   
+    if e_f is not None:
+        if tau_f is None:
+            tau_f = pi_f ** ((GAMMA_C - 1) / (GAMMA_C * e_f))
+        if pi_f is None:
+            pi_f = tau_f ** (GAMMA_C * e_f / (GAMMA_C - 1))
+
+    if eta_f is not None:
+        if tau_f is None:
+            tau_f = (((pi_f ** ((GAMMA_C - 1) / (GAMMA_C))) - 1) / eta_f) + 1
+        if pi_f is None:
+            pi_f = ((tau_f - 1) * eta_f + 1)**(GAMMA_C / (GAMMA_C - 1))
+
+
+    Pt12 = Pt2 * pi_f
+    Tt12 = Tt2 * tau_f
+   
+    Fan.eta = eta_f
+    Fan.pi = pi_f
+    Fan.tau = tau_f
+    Fan.e = e_f
+
+    return Tt12, Pt12
+
+def duct (Tt13, Pt13, pi_fd=1):
+
+    if pi_fd is None:
+        pi_fd = 1
+
+    Pt15 = Pt13 * pi_fd
+    Tt15 = Tt13
+
+    return Tt15, Pt15
+
+def mixer (f, alpha, tau_lambda):
+    
+    CP_M = (CP_T + (alpha * CP_C)) / (1 + alpha)
+
+    Tt7 = (CP_C * T0) * (((1 + f) * Turbine.tau * tau_lambda) + (alpha * Fan.tau * Freestream.tau)) / ((1 + f + alpha) * CP_M)
+    
+
+    return Tt7, Pt7
+
 
 
 def engine_outlet_static (Tt9, Pt9, p_ratio):
@@ -202,3 +256,5 @@ def overall_efficiency (eta_th, eta_p):
     eta_o = eta_th * eta_p
     return eta_o
 
+def bypass_ratio ():
+    pass

@@ -93,6 +93,8 @@
         "M5": 0.5,
 
         "NPR": null,
-        "p_ratio": 1
+        "p_ratio": 1,
+
+        "pi_fd": 1
     }
 }
