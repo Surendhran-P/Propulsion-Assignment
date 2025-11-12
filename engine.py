@@ -22,7 +22,7 @@ def freestream (M0, T0, P0):
     Freestream.tau = tau_r
     Freestream.pi = pi_r
 
-    return Tt0, Pt0
+    return Tt0, Pt0, V0, a0
 
 def inlet (M0, Tt0, Pt0, eta_d=1, pi_d=None):
     """Calculate inlet conditions given freestream Mach number, temperature, and pressure."""
@@ -156,4 +156,49 @@ def afterburner (Tt5, Pt5, QR_AB, pi_ab=None, f_ab=None, f=None, eta_ab=None, ta
     Afterburner.tau_ab = tau_ab
 
     return Tt7, Pt7, new_f_ab
+
+
+def engine_outlet_static (Tt9, Pt9, p_ratio):
+    """Calculate engine outlet static temperature and pressure."""
+
+    P9 = P0 * p_ratio
+    M9 = ((2 / (GAMMA_AB - 1)) * ((Pt9/P9)**((GAMMA_AB - 1)/GAMMA_AB) - 1))**0.5
+    
+    T9 = Tt9 / (1 + ((GAMMA_AB - 1) / 2) * M9**2)
+
+    V9 = M9 * ((GAMMA_AB * R * T9) ** 0.5)
+
+    return T9, P9, M9, V9
+
+def specific_thrust (V9, V0, f, f_ab, p_ratio, T9):
+    """Calculate specific thrust of the engine."""
+
+    ST = (1 + f + f_ab) * V9 * (1 + (((1 - (p_ratio)) * T9 * R) / (V9 ** 2))) - V0
+    return ST
+
+def tsfc (ST, f, f_ab):
+    """Calculate thrust specific fuel consumption of the engine."""
+
+    TSFC = (f + f_ab) / ST
+    return TSFC
+
+
+def thermal_efficiency (V0, V9, f, f_ab):
+    """Calculate thermal efficiency of the engine."""
+
+    eta_th = (((1 + f + f_ab) * (V9 ** 2 / 2)) - ((V0 ** 2)/2)) / ( (f * QR) + (f_ab * QR_AB) )
+
+    return eta_th
+
+def propulsive_efficiency (ST, V0, V9, f, f_ab):
+    """Calculate propulsive efficiency of the engine."""
+
+    eta_p = (2 * ST * V0) / (((1+f+f_ab) * V9 ** 2) - (V0 ** 2))
+    return eta_p
+
+def overall_efficiency (eta_th, eta_p):
+    """Calculate overall efficiency of the engine."""
+
+    eta_o = eta_th * eta_p
+    return eta_o
 

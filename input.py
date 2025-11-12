@@ -26,7 +26,7 @@ CP_AB    = Constants["CP_AB"]      # Specific heat at constant pressure for afte
 QR       = Constants["QR"]         # Heat release from fuel in J/kg
 QR_AB    = Constants["QR_AB"]      # Heat release from afterburner fuel in J/kg
 
-
+"""Needs to be extracted from json file data"""
 Freestream = Station("Freestream")
 Inlet = Station("Inlet")
 Compressor = Station("Compressor")
@@ -36,6 +36,12 @@ Nozzle = Station("Nozzle")
 Mixer = Station("Mixer")
 Afterburner = Station("Afterburner")
 Turbofan = Station("Turbofan")
+
+station_tuple = (Freestream, Inlet, Compressor, Burner, Turbine, Nozzle, Mixer, Afterburner, Turbofan)
+
+
+for s in station_tuple:
+    s.eta, s.pi, s.tau, s.e = input_data['Stations'][s.name].values()
 
 
 # ---- Input Conditions ----
@@ -53,5 +59,5 @@ tau_lambda_ab = Other_constants["tau_lambda_ab"]  # Afterburner fuel-to-air temp
 f_ab_input = Other_constants["f_ab"]      # Afterburner fuel-to-air ratio
 Afterburner_outlet_temp = Other_constants["Afterburner_outlet_temp"]  # Afterburner outlet temperature in K
 
-p_ratio = Other_constants["p_ratio"]  # Nozzle pressure ratio
+p_ratio = Other_constants["p_ratio"]  # P9 / P0
 NPR = Other_constants["NPR"]          # Nozzle pressure ratio

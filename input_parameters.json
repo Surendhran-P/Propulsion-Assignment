@@ -6,12 +6,14 @@
         "GAMMA_C": 1.4,
         "GAMMA_T": 1.33,
         "GAMMA_AB": 1.30,
+        "GAMMA_M": null,
         "CP_C": 1004,
         "CP_T": 1156,
         "CP_AB": 1243,
+        "CP_M": null,
 
         "QR" : 42e6,
-        "QR_AB": 43e6
+        "QR_AB": 42e6
     },
         
     "Stations": {
@@ -82,11 +84,13 @@
         "f": null,
         "Burner_outlet_temp": null,
 
-        "tau_lambda_ab": 4,
+        "tau_lambda_ab": 11,
         "f_ab": null,
         "Afterburner_outlet_temp": null,
 
         "Turbine_mechanical_efficiency": 0.995,
+
+        "M5": null,
 
         "NPR": null,
         "p_ratio": 1
