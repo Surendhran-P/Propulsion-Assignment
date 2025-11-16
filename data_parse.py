@@ -33,7 +33,7 @@ def output_station (stations):
 def output_temperature (temps):
     """Create a dictionary representation of the temperature data."""
 
-    temp_names = ['Tt0', 'Tt2', 'Tt3', 'Tt4', 'Tt5', 'Tt7', 'Tt9']
+    temp_names = ['Tt0', 'Tt2', 'Tt3', 'Tt4', 'Tt5','Tt6', 'Tt7', 'Tt9', 'Tt13', 'Tt15']
     output = {}
     for name, value in zip(temp_names, temps):
         output[name] = value
@@ -43,7 +43,7 @@ def output_temperature (temps):
 def output_pressure (pressures):
     """Create a dictionary representation of the pressure data."""
 
-    pressure_names = ['Pt0', 'Pt2', 'Pt3', 'Pt4', 'Pt5', 'Pt7', 'Pt9']
+    pressure_names = ['Pt0', 'Pt2', 'Pt3', 'Pt4', 'Pt5', 'Pt6', 'Pt7', 'Pt9', 'Pt13', 'Pt15']
     output = {}
     for name, value in zip(pressure_names, pressures):
         output[name] = value

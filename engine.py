@@ -83,7 +83,9 @@ def burner (Tt3, Pt3, QR, pi_b, f=None, Tt4=None, tau_b=None, eta_b=None, tau_la
         tau_b = Tt4 / Tt3
 
     if tau_lambda is None:
-        new_tau_lambda = (CP_T * Tt4) / (CP_C * T0)
+        tau_lambda = (CP_T * Tt4) / (CP_C * T0)
+
+    new_tau_lambda = tau_lambda
 
     Pt4 = Pt3 * pi_b
 
@@ -116,10 +118,12 @@ def turbine (Tt4, Pt4, Tt3, Tt2, f, tau_lambda, eta_t=None, pi_t=None, tau_t=Non
         if Fan.pi is not None:
             pi_t = (pi_fd * Fan.pi) / (Burner.pi * Compressor.pi)
             tau_t = pi_t ** (((GAMMA_T - 1) * e_t) / GAMMA_T )
-            alpha_new = ((eta_m * (1 + f) * (1 - tau_t) * tau_lambda) - (Freestream.tau * (Compressor.tau - 1))) / (Freestream.tau * (Fan.tau - 1))
+            alpha = ((eta_m * (1 + f) * (1 - tau_t) * tau_lambda) - (Freestream.tau * (Compressor.tau - 1))) / (Freestream.tau * (Fan.tau - 1))
 
     Tt5 = Tt4 * tau_t
     Pt5 = Pt4 * pi_t
+
+    alpha_new = alpha
 
     Turbine.eta = eta_t
     Turbine.pi = pi_t
@@ -262,7 +266,7 @@ def engine_outlet_static (Tt9, Pt9, p_ratio):
 
     return T9, P9, M9, V9
 
-def specific_thrust (V9, V0, f, f_ab, alpha):
+def specific_thrust (V9, V0, f, f_ab, alpha=None):
     """Calculate specific thrust of the engine."""
 
     if alpha is None:
@@ -278,7 +282,7 @@ def tsfc (ST, f, f_ab):
     return TSFC
 
 
-def thermal_efficiency (V0, V9, f, f_ab, alpha):
+def thermal_efficiency (V0, V9, f, f_ab, alpha=None):
     """Calculate thermal efficiency of the engine."""
     if alpha is None:
         alpha = 0
@@ -287,7 +291,7 @@ def thermal_efficiency (V0, V9, f, f_ab, alpha):
 
     return eta_th
 
-def propulsive_efficiency (ST, V0, V9, f, f_ab, alpha):
+def propulsive_efficiency (ST, V0, V9, f, f_ab, alpha=None):
     """Calculate propulsive efficiency of the engine."""
 
     if alpha is None:

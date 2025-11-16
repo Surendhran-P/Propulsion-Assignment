@@ -9,8 +9,13 @@ class Station:
     tau: float = None  # Temperature ratio
     e: float = None    # Adiabatic efficiency
 
+var = int(input())
 
-input_data = data_parse.read_input_json('input.json')
+if var == 1:
+    input_data = data_parse.read_input_json('Turbojet_Afterburner_input.json')
+if var == 2:
+    input_data = data_parse.read_input_json('Turbofan_Mixed_Exhaust_input.json')
+
 
 # ---- Constants ----
 Constants = input_data['Constants']
