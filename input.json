@@ -56,21 +56,21 @@
         },
         "Afterburner": {
             "eta": 0.98,
-            "pi": 0.93,
+            "pi": 0.92,
             "tau": null,
             "e": null
         },
         "Nozzle": {
             "eta": null,
-            "pi": 0.93,
+            "pi": 0.95,
             "tau": null,
             "e": null
         },
-        "Turbofan": {
+        "Fan": {
             "eta": null,
-            "pi": null,
+            "pi": 1.9,
             "tau": null,
-            "e": null
+            "e": 0.90
         }
     },
 
@@ -80,21 +80,22 @@
         "T0": 223,
         "P0": 10000,
 
-        "tau_lambda": 8,
+        "tau_lambda": null,
         "f": null,
         "Burner_outlet_temp": 1600,
 
-        "tau_lambda_ab": 11,
+        "tau_lambda_ab": null,
         "f_ab": null,
-        "Afterburner_outlet_temp": null,
+        "Afterburner_outlet_temp": 2000,
 
         "Turbine_mechanical_efficiency": 0.95,
 
         "M5": 0.5,
+        "M15": null,
 
         "NPR": null,
-        "p_ratio": 1,
+        "p_ratio": 3.8,
 
-        "pi_fd": 1
+        "pi_fd": 0.99
     }
 }
